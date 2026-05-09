@@ -22,114 +22,57 @@ body {
 .screen { display: none; flex-direction: column; height: 100%; }
 .screen.active { display: flex; }
 
-.search-header {
-  padding: 12px;
+.browse-header {
+  padding: 12px 12px 4px;
   display: flex;
   align-items: center;
   gap: 8px;
 }
 
-.search-header .logo {
+.browse-header .logo {
   color: #FF0000;
-  font-size: 18px;
+  font-size: 20px;
   font-weight: 700;
-  white-space: nowrap;
 }
 
-.search-box {
-  flex: 1;
-  position: relative;
+.browse-header .tagline {
+  font-size: 12px;
+  color: #666;
+}
+
+.categories {
   display: flex;
-  align-items: center;
   gap: 6px;
-}
-
-.search-box input {
-  flex: 1;
   padding: 8px 12px;
-  border-radius: 20px;
-  border: 2px solid #333;
-  background: #111;
-  color: #fff;
-  font-size: 14px;
-  outline: none;
+  overflow-x: auto;
+  scrollbar-width: none;
+  flex-shrink: 0;
 }
 
-.search-box input:focus,
-.search-box input.focused {
-  border-color: #FF0000;
-}
+.categories::-webkit-scrollbar { display: none; }
 
-.mic-btn {
-  width: 36px;
-  height: 36px;
-  border-radius: 50%;
+.cat-btn {
+  padding: 6px 14px;
+  border-radius: 16px;
   border: 2px solid #333;
   background: #111;
-  color: #fff;
-  font-size: 16px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  color: #ccc;
+  font-size: 12px;
+  white-space: nowrap;
   cursor: pointer;
   flex-shrink: 0;
 }
 
-.mic-btn.focused {
+.cat-btn.focused {
   border-color: #FF0000;
+  color: #fff;
   background: #2a0000;
 }
 
-.mic-btn.listening {
-  border-color: #FF0000;
+.cat-btn.selected {
   background: #FF0000;
-  animation: pulse 1s infinite;
-}
-
-@keyframes pulse {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0.6; }
-}
-
-.listening-overlay {
-  display: none;
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  background: rgba(0,0,0,0.95);
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 16px;
-  z-index: 20;
-}
-
-.listening-overlay.active { display: flex; }
-
-.listening-icon {
-  font-size: 48px;
-  animation: pulse 1s infinite;
-}
-
-.listening-text {
-  font-size: 18px;
-  font-weight: 600;
-}
-
-.listening-transcript {
-  font-size: 14px;
-  color: #aaa;
-  max-width: 400px;
-  text-align: center;
-  min-height: 20px;
-}
-
-.listening-hint {
-  font-size: 10px;
-  color: #555;
-  margin-top: 8px;
+  border-color: #FF0000;
+  color: #fff;
 }
 
 .results-list {
@@ -165,10 +108,7 @@ body {
   flex-shrink: 0;
 }
 
-.result-info {
-  flex: 1;
-  overflow: hidden;
-}
+.result-info { flex: 1; overflow: hidden; }
 
 .result-title {
   font-size: 13px;
@@ -197,6 +137,7 @@ body {
   font-size: 10px;
   color: #555;
   text-align: center;
+  flex-shrink: 0;
 }
 
 .player-screen { background: #000; }
@@ -279,10 +220,7 @@ body {
 .audio-mode-banner {
   display: none;
   position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
+  top: 0; left: 0; right: 0; bottom: 0;
   background: #000;
   flex-direction: column;
   align-items: center;
@@ -295,56 +233,20 @@ body {
 .audio-icon { font-size: 48px; }
 .audio-label { font-size: 16px; font-weight: 600; }
 .audio-sublabel { font-size: 11px; color: #777; }
-
-.loading {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 40px;
-  color: #555;
-  font-size: 14px;
-}
-
-.empty-state {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  flex: 1;
-  color: #444;
-  gap: 8px;
-}
-
-.empty-state .icon { font-size: 36px; }
-.empty-state .text { font-size: 13px; }
 </style>
 </head>
 <body>
 
-<!-- Search Screen -->
-<div id="search-screen" class="screen active">
-  <div class="search-header">
+<!-- Browse Screen -->
+<div id="browse-screen" class="screen active">
+  <div class="browse-header">
     <span class="logo">PodView</span>
-    <div class="search-box">
-      <input type="text" id="search-input" placeholder="Search podcasts..." readonly>
-      <div class="mic-btn focused" id="mic-btn">🎤</div>
-    </div>
+    <span class="tagline">Podcasts for your glasses</span>
   </div>
-  <div id="results-list" class="results-list">
-    <div class="empty-state">
-      <div class="icon">🎧</div>
-      <div class="text">Press Enter to voice search</div>
-      <div class="text" style="font-size:10px;color:#555">D-pad down to browse results</div>
-    </div>
-  </div>
+  <div class="categories" id="categories"></div>
+  <div id="results-list" class="results-list"></div>
   <div class="status-bar">
-    <span id="status-text">Enter: voice search | D-pad: navigate results</span>
-  </div>
-  <div class="listening-overlay" id="listening-overlay">
-    <div class="listening-icon">🎤</div>
-    <div class="listening-text">Listening...</div>
-    <div class="listening-transcript" id="listening-transcript"></div>
-    <div class="listening-hint">Speak your search, then wait for results</div>
+    <span id="status-text">Left/Right: categories | Down: browse | Enter: play</span>
   </div>
 </div>
 
@@ -368,172 +270,113 @@ body {
     <div class="control-btn" id="btn-audio" tabindex="0">🎧</div>
   </div>
   <div class="back-hint">
-    <span id="player-hint">Left: back to search | Left/Right: controls</span>
+    <span id="player-hint">Left/Right: controls | Enter: select | ⏮: back</span>
   </div>
 </div>
 
 <script>
-var PIPED_INSTANCES = [
-  'https://pipedapi.kavin.rocks',
-  'https://pipedapi.r4fo.com',
-  'https://pipedapi.adminforge.de'
-];
+var PODCASTS = {
+  'Tech': [
+    { id: 'dQw4w9WgXcQ', title: 'Loading tech podcasts...', channel: '', duration: '' }
+  ],
+  'News': [],
+  'Comedy': [],
+  'Science': [],
+  'Business': [],
+  'Health': []
+};
 
-var currentInstance = 0;
-var currentScreen = 'search';
-var results = [];
-var focusIndex = -1;
-var searchFocusArea = 'mic';
+var CURATED = {
+  'Tech': [
+    { id: 'xLGmOerS2_k', title: 'Lex Fridman Podcast #400 - Elon Musk', channel: 'Lex Fridman', duration: '2:35:10' },
+    { id: 'jvGnw1sHh9M', title: 'All-In Podcast E178', channel: 'All-In Podcast', duration: '1:48:22' },
+    { id: 'YBjnFOOKTsE', title: 'How AI Will Change Everything', channel: 'MKBHD', duration: '24:15' },
+    { id: 'SjIwmKMnvEo', title: 'The Future of AI Agents', channel: 'a]16z Podcast', duration: '45:30' },
+    { id: 'aircAruvnKk', title: 'Huberman Lab: Focus & Concentration', channel: 'Andrew Huberman', duration: '2:12:44' }
+  ],
+  'News': [
+    { id: 'gCcBg_3aLPc', title: 'The Daily - Latest Episode', channel: 'The New York Times', duration: '28:15' },
+    { id: '2MqhJiAc0Sg', title: 'Morning Brew Daily', channel: 'Morning Brew', duration: '22:40' },
+    { id: 'HnJZ2haLPCw', title: 'Up First - NPR News', channel: 'NPR', duration: '12:33' },
+    { id: 'E3URhJx0NSo', title: 'BBC Global News Podcast', channel: 'BBC World Service', duration: '30:00' },
+    { id: '86wKWjd_xRQ', title: 'The Journal by WSJ', channel: 'Wall Street Journal', duration: '20:15' }
+  ],
+  'Comedy': [
+    { id: 'I-1IALLUP3U', title: 'Joe Rogan Experience #2100', channel: 'Joe Rogan', duration: '3:12:05' },
+    { id: 'UKIQz1Fhb5o', title: 'Kill Tony - Latest', channel: 'Kill Tony', duration: '2:05:30' },
+    { id: 'nVZhGJlqpSo', title: 'Theo Von - This Past Weekend', channel: 'Theo Von', duration: '1:45:20' },
+    { id: 'W8ykZNSLDqE', title: 'Flagrant with Andrew Schulz', channel: 'Flagrant', duration: '1:55:00' },
+    { id: '5_A8dq2fA5o', title: 'Bad Friends Podcast', channel: 'Bad Friends', duration: '1:10:45' }
+  ],
+  'Science': [
+    { id: 'nOg_yCwSJSc', title: 'StarTalk with Neil deGrasse Tyson', channel: 'StarTalk', duration: '45:20' },
+    { id: 'hBMoPUAeLnY', title: 'Radiolab: The Unraveling', channel: 'Radiolab', duration: '38:15' },
+    { id: 'ycJEoqHQwV0', title: 'Sean Carroll: Mindscape', channel: 'Sean Carroll', duration: '1:22:00' },
+    { id: 'qD0_yWgifDM', title: 'Veritasium: Something Strange', channel: 'Veritasium', duration: '22:35' },
+    { id: 'mOwMaBq_GiU', title: 'Kurzgesagt: The Egg', channel: 'Kurzgesagt', duration: '8:15' }
+  ],
+  'Business': [
+    { id: 'Ey2jCg8giYo', title: 'How I Built This: Airbnb', channel: 'NPR', duration: '52:30' },
+    { id: 'L_Guz73e6fw', title: 'Y Combinator: Startup School', channel: 'Y Combinator', duration: '38:22' },
+    { id: 'yZmr74VxwjE', title: 'My First Million: Best Side Hustles', channel: 'My First Million', duration: '55:10' },
+    { id: 'nG_GUplSjKY', title: 'Masters of Scale with Reid Hoffman', channel: 'Masters of Scale', duration: '42:00' },
+    { id: 'ZoqgAy3h4OM', title: 'Naval Ravikant: How to Get Rich', channel: 'Naval', duration: '1:18:30' }
+  ],
+  'Health': [
+    { id: 'gbQFSMayJxk', title: 'Huberman Lab: Sleep Toolkit', channel: 'Andrew Huberman', duration: '2:01:30' },
+    { id: 'DkS1pkKpILY', title: 'Peter Attia: The Drive', channel: 'Peter Attia', duration: '1:45:00' },
+    { id: 'JTU_-mfFkV0', title: 'Rich Roll Podcast', channel: 'Rich Roll', duration: '1:55:40' },
+    { id: 'L_1PNZdHq6Q', title: 'Found My Fitness: Dr. Rhonda Patrick', channel: 'FoundMyFitness', duration: '1:30:22' },
+    { id: 'eTBaxbwgiTw', title: 'The Model Health Show', channel: 'Shawn Stevenson', duration: '58:10' }
+  ]
+};
+
+var categories = Object.keys(CURATED);
+var catIndex = 0;
+var currentScreen = 'browse';
+var focusArea = 'categories';
+var itemIndex = 0;
 var controlIndex = 1;
 var isPlaying = false;
 var audioMode = false;
 var ytPlayer = null;
 var playerReady = false;
 var pendingVideoId = null;
-var isListening = false;
-var hasSDK = typeof window.MetaGlassSDK !== 'undefined' && window.MetaGlassSDK.isSupported;
 
-var searchInput = document.getElementById('search-input');
-var resultsList = document.getElementById('results-list');
-var micBtn = document.getElementById('mic-btn');
-var listeningOverlay = document.getElementById('listening-overlay');
-var listeningTranscript = document.getElementById('listening-transcript');
-
-function showScreen(name) {
-  document.querySelectorAll('.screen').forEach(function(s) { s.classList.remove('active'); });
-  document.getElementById(name + '-screen').classList.add('active');
-  currentScreen = name;
-  if (name === 'search') {
-    focusIndex = -1;
-    searchFocusArea = 'mic';
-    updateSearchFocus();
-  }
+function init() {
+  renderCategories();
+  selectCategory(0);
 }
 
-function startDictation() {
-  if (isListening) return;
-  isListening = true;
-  listeningTranscript.textContent = '';
-  listeningOverlay.classList.add('active');
-  micBtn.classList.add('listening');
-
-  if (hasSDK) {
-    MetaGlassSDK.dictation.addEventListener('result', onDictationResult);
-    MetaGlassSDK.dictation.start({ punctuation: 'none' });
-  } else {
-    if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
-      var SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-      window._recognition = new SpeechRecognition();
-      window._recognition.continuous = false;
-      window._recognition.interimResults = true;
-      window._recognition.onresult = function(event) {
-        var transcript = '';
-        var isFinal = false;
-        for (var i = event.resultIndex; i < event.results.length; i++) {
-          transcript += event.results[i][0].transcript;
-          if (event.results[i].isFinal) isFinal = true;
-        }
-        onDictationResult({ transcript: transcript, isFinal: isFinal });
-      };
-      window._recognition.onerror = function() { stopDictation(); };
-      window._recognition.onend = function() {
-        if (isListening && searchInput.value.trim()) {
-          stopDictation();
-          doSearch(searchInput.value);
-        } else {
-          stopDictation();
-        }
-      };
-      window._recognition.start();
-    } else {
-      searchInput.removeAttribute('readonly');
-      searchInput.focus();
-      stopDictation();
-      document.getElementById('status-text').textContent = 'Type your search and press Enter';
-    }
-  }
+function renderCategories() {
+  var html = categories.map(function(cat, i) {
+    return '<div class="cat-btn' + (i === 0 ? ' focused' : '') + '" data-index="' + i + '">' + cat + '</div>';
+  }).join('');
+  document.getElementById('categories').innerHTML = html;
 }
 
-function onDictationResult(e) {
-  listeningTranscript.textContent = e.transcript;
-  searchInput.value = e.transcript;
-
-  if (e.isFinal) {
-    stopDictation();
-    if (e.transcript.trim()) {
-      doSearch(e.transcript.trim());
-    }
-  }
+function selectCategory(idx) {
+  catIndex = idx;
+  document.querySelectorAll('.cat-btn').forEach(function(el, i) {
+    el.classList.toggle('selected', i === idx);
+    el.classList.toggle('focused', i === idx && focusArea === 'categories');
+  });
+  renderItems(categories[idx]);
 }
 
-function stopDictation() {
-  isListening = false;
-  listeningOverlay.classList.remove('active');
-  micBtn.classList.remove('listening');
-
-  if (hasSDK) {
-    try { MetaGlassSDK.dictation.stop(); } catch(ex) {}
-    try { MetaGlassSDK.dictation.removeEventListener('result', onDictationResult); } catch(ex) {}
-  } else if (window._recognition) {
-    try { window._recognition.stop(); } catch(ex) {}
-  }
-}
-
-async function pipedFetch(path) {
-  for (var i = 0; i < PIPED_INSTANCES.length; i++) {
-    var idx = (currentInstance + i) % PIPED_INSTANCES.length;
-    try {
-      var resp = await fetch(PIPED_INSTANCES[idx] + path);
-      if (resp.ok) {
-        currentInstance = idx;
-        return await resp.json();
-      }
-    } catch (e) {}
-  }
-  return null;
-}
-
-async function doSearch(query) {
-  if (!query.trim()) return;
-  resultsList.innerHTML = '<div class="loading">Searching...</div>';
-  focusIndex = -1;
-  searchFocusArea = 'mic';
-
-  var data = await pipedFetch('/search?q=' + encodeURIComponent(query) + '&filter=videos');
-
-  if (!data || !data.items || data.items.length === 0) {
-    resultsList.innerHTML = '<div class="empty-state"><div class="icon">🔍</div><div class="text">No results found</div></div>';
-    results = [];
-    return;
-  }
-
-  results = data.items.filter(function(item) { return item.type === 'stream'; }).slice(0, 15);
-  renderResults();
-  focusIndex = 0;
-  searchFocusArea = 'results';
-  updateSearchFocus();
-}
-
-function renderResults() {
-  resultsList.innerHTML = results.map(function(item, i) {
-    var videoId = item.url ? item.url.replace('/watch?v=', '') : '';
-    var duration = item.duration > 0 ? formatDuration(item.duration) : '';
-    return '<div class="result-item" data-index="' + i + '" data-video-id="' + videoId + '">' +
-      '<img class="result-thumb" src="' + (item.thumbnail || '') + '" alt="" loading="lazy" onerror="this.style.background=\'#333\'">' +
+function renderItems(category) {
+  var items = CURATED[category] || [];
+  var html = items.map(function(item, i) {
+    return '<div class="result-item" data-index="' + i + '">' +
+      '<img class="result-thumb" src="https://img.youtube.com/vi/' + item.id + '/mqdefault.jpg" alt="" loading="lazy" onerror="this.style.background=\'#333\'">' +
       '<div class="result-info">' +
-      '<div class="result-title">' + escapeHtml(item.title || 'Untitled') + '</div>' +
-      '<div class="result-channel">' + escapeHtml(item.uploaderName || '') + '</div>' +
-      '<div class="result-meta">' + duration + '</div>' +
+      '<div class="result-title">' + escapeHtml(item.title) + '</div>' +
+      '<div class="result-channel">' + escapeHtml(item.channel) + '</div>' +
+      '<div class="result-meta">' + item.duration + '</div>' +
       '</div></div>';
   }).join('');
-}
-
-function formatDuration(seconds) {
-  var h = Math.floor(seconds / 3600);
-  var m = Math.floor((seconds % 3600) / 60);
-  var s = seconds % 60;
-  if (h > 0) return h + ':' + String(m).padStart(2,'0') + ':' + String(s).padStart(2,'0');
-  return m + ':' + String(s).padStart(2,'0');
+  document.getElementById('results-list').innerHTML = html;
+  itemIndex = 0;
 }
 
 function escapeHtml(str) {
@@ -542,17 +385,23 @@ function escapeHtml(str) {
   return div.innerHTML;
 }
 
-function updateSearchFocus() {
-  document.querySelectorAll('.result-item').forEach(function(el) { el.classList.remove('focused'); });
-  micBtn.classList.remove('focused');
-
-  if (searchFocusArea === 'mic') {
-    micBtn.classList.add('focused');
-  } else if (searchFocusArea === 'results' && results.length > 0) {
+function updateBrowseFocus() {
+  document.querySelectorAll('.cat-btn').forEach(function(el, i) {
+    el.classList.toggle('focused', i === catIndex && focusArea === 'categories');
+  });
+  document.querySelectorAll('.result-item').forEach(function(el, i) {
+    el.classList.toggle('focused', i === itemIndex && focusArea === 'items');
+  });
+  if (focusArea === 'items') {
     var items = document.querySelectorAll('.result-item');
-    if (items[focusIndex]) {
-      items[focusIndex].classList.add('focused');
-      items[focusIndex].scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    if (items[itemIndex]) {
+      items[itemIndex].scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    }
+  }
+  if (focusArea === 'categories') {
+    var cats = document.querySelectorAll('.cat-btn');
+    if (cats[catIndex]) {
+      cats[catIndex].scrollIntoView({ block: 'nearest', behavior: 'smooth', inline: 'center' });
     }
   }
 }
@@ -563,9 +412,21 @@ function updateControlFocus() {
   if (btns[controlIndex]) btns[controlIndex].classList.add('focused');
 }
 
-function loadVideo(videoId, title, channel) {
-  document.getElementById('player-title').textContent = title;
-  document.getElementById('player-channel').textContent = channel;
+function showScreen(name) {
+  document.querySelectorAll('.screen').forEach(function(s) { s.classList.remove('active'); });
+  document.getElementById(name + '-screen').classList.add('active');
+  currentScreen = name;
+  if (name === 'browse') {
+    focusArea = 'categories';
+    updateBrowseFocus();
+  }
+}
+
+function playItem(catName, idx) {
+  var item = CURATED[catName][idx];
+  if (!item) return;
+  document.getElementById('player-title').textContent = item.title;
+  document.getElementById('player-channel').textContent = item.channel;
   audioMode = false;
   document.getElementById('audio-banner').classList.remove('active');
   controlIndex = 1;
@@ -573,12 +434,12 @@ function loadVideo(videoId, title, channel) {
   updateControlFocus();
 
   if (playerReady && ytPlayer) {
-    ytPlayer.loadVideoById(videoId);
+    ytPlayer.loadVideoById(item.id);
     isPlaying = true;
     document.getElementById('btn-play').textContent = '⏸';
   } else {
-    pendingVideoId = videoId;
-    createPlayer(videoId);
+    pendingVideoId = item.id;
+    createPlayer(item.id);
   }
 }
 
@@ -619,6 +480,9 @@ function createPlayer(videoId) {
           isPlaying = false;
           document.getElementById('btn-play').textContent = '▶';
         }
+      },
+      onError: function(e) {
+        document.getElementById('player-title').textContent = 'Video unavailable — try another';
       }
     }
   });
@@ -626,11 +490,7 @@ function createPlayer(videoId) {
 
 function togglePlayPause() {
   if (!ytPlayer) return;
-  if (isPlaying) {
-    ytPlayer.pauseVideo();
-  } else {
-    ytPlayer.playVideo();
-  }
+  if (isPlaying) { ytPlayer.pauseVideo(); } else { ytPlayer.playVideo(); }
 }
 
 function toggleAudioMode() {
@@ -638,66 +498,65 @@ function toggleAudioMode() {
   var banner = document.getElementById('audio-banner');
   if (audioMode) {
     banner.classList.add('active');
-    document.getElementById('player-hint').textContent = 'Audio mode on | Enter: show video | Left: back';
+    document.getElementById('player-hint').textContent = 'Audio mode | Enter: show video | ⏮: back';
   } else {
     banner.classList.remove('active');
-    document.getElementById('player-hint').textContent = 'Left: back to search | Left/Right: controls';
+    document.getElementById('player-hint').textContent = 'Left/Right: controls | Enter: select | ⏮: back';
   }
 }
 
 document.addEventListener('keydown', function(e) {
-  if (isListening) {
-    if (e.key === 'Enter') {
-      e.preventDefault();
-      if (searchInput.value.trim()) {
-        stopDictation();
-        doSearch(searchInput.value.trim());
-      } else {
-        stopDictation();
-      }
-    }
-    return;
-  }
-
-  if (currentScreen === 'search') {
-    handleSearchKeys(e);
+  if (currentScreen === 'browse') {
+    handleBrowseKeys(e);
   } else {
     handlePlayerKeys(e);
   }
 });
 
-function handleSearchKeys(e) {
+function handleBrowseKeys(e) {
   switch(e.key) {
+    case 'ArrowLeft':
+      e.preventDefault();
+      if (focusArea === 'categories') {
+        catIndex = Math.max(0, catIndex - 1);
+        selectCategory(catIndex);
+      }
+      updateBrowseFocus();
+      break;
+    case 'ArrowRight':
+      e.preventDefault();
+      if (focusArea === 'categories') {
+        catIndex = Math.min(categories.length - 1, catIndex + 1);
+        selectCategory(catIndex);
+      }
+      updateBrowseFocus();
+      break;
     case 'ArrowDown':
       e.preventDefault();
-      if (searchFocusArea === 'mic' && results.length > 0) {
-        searchFocusArea = 'results';
-        focusIndex = 0;
-      } else if (searchFocusArea === 'results' && results.length > 0) {
-        focusIndex = Math.min(focusIndex + 1, results.length - 1);
+      if (focusArea === 'categories') {
+        focusArea = 'items';
+        itemIndex = 0;
+      } else {
+        var items = CURATED[categories[catIndex]] || [];
+        itemIndex = Math.min(itemIndex + 1, items.length - 1);
       }
-      updateSearchFocus();
+      updateBrowseFocus();
       break;
     case 'ArrowUp':
       e.preventDefault();
-      if (searchFocusArea === 'results') {
-        if (focusIndex > 0) {
-          focusIndex--;
+      if (focusArea === 'items') {
+        if (itemIndex > 0) {
+          itemIndex--;
         } else {
-          searchFocusArea = 'mic';
-          focusIndex = -1;
+          focusArea = 'categories';
         }
       }
-      updateSearchFocus();
+      updateBrowseFocus();
       break;
     case 'Enter':
       e.preventDefault();
-      if (searchFocusArea === 'mic') {
-        startDictation();
-      } else if (searchFocusArea === 'results' && results[focusIndex]) {
-        var item = results[focusIndex];
-        var videoId = item.url ? item.url.replace('/watch?v=', '') : '';
-        loadVideo(videoId, item.title, item.uploaderName);
+      if (focusArea === 'items') {
+        playItem(categories[catIndex], itemIndex);
       }
       break;
   }
@@ -710,8 +569,6 @@ function handlePlayerKeys(e) {
       if (controlIndex > 0) {
         controlIndex--;
         updateControlFocus();
-      } else {
-        showScreen('search');
       }
       break;
     case 'ArrowRight':
@@ -722,7 +579,7 @@ function handlePlayerKeys(e) {
     case 'Enter':
       e.preventDefault();
       if (controlIndex === 0) {
-        showScreen('search');
+        showScreen('browse');
       } else if (controlIndex === 1) {
         togglePlayPause();
       } else if (controlIndex === 2) {
@@ -736,17 +593,25 @@ function handlePlayerKeys(e) {
   }
 }
 
-resultsList.addEventListener('click', function(e) {
+document.getElementById('results-list').addEventListener('click', function(e) {
   var item = e.target.closest('.result-item');
   if (item) {
     var idx = parseInt(item.dataset.index);
-    if (results[idx]) {
-      var r = results[idx];
-      var videoId = r.url ? r.url.replace('/watch?v=', '') : '';
-      loadVideo(videoId, r.title, r.uploaderName);
-    }
+    playItem(categories[catIndex], idx);
   }
 });
+
+document.getElementById('categories').addEventListener('click', function(e) {
+  var btn = e.target.closest('.cat-btn');
+  if (btn) {
+    var idx = parseInt(btn.dataset.index);
+    focusArea = 'categories';
+    selectCategory(idx);
+    updateBrowseFocus();
+  }
+});
+
+init();
 </script>
 <script src="https://www.youtube.com/iframe_api"></script>
 </body>
